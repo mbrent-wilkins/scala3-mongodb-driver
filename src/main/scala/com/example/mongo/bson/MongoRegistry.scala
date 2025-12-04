@@ -7,7 +7,6 @@ import org.bson.*
 import org.bson.codecs.{BsonDocumentCodec, Codec, DecoderContext, EncoderContext}
 import org.bson.codecs.configuration.{CodecProvider, CodecRegistries, CodecRegistry}
 
-/** Bridge from BsonEncoder/BsonDecoder to MongoDB `Codec[A]`. */
 final class TypeclassCodec[A](using
   enc: BsonEncoder[A],
   dec: BsonDecoder[A],
@@ -79,8 +78,6 @@ object DerivedCodecProvider:
       CodecRegistries.fromProviders(DerivedCodecProvider(entries*)),
       base
     )
-
-  // -------- Tuple-based helpers --------
 
   inline def entriesOf[Ts <: Tuple]: List[Entry[?]] =
     inline erasedValue[Ts] match

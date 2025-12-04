@@ -12,15 +12,11 @@ import org.bson.types.ObjectId
 
 object BsonBaseCodecs:
 
-  // -------- identity for BsonValue --------
-
   given BsonEncoder[BsonValue] with
     def encode(v: BsonValue): BsonValue = v
 
   given BsonDecoder[BsonValue] with
     def decode(v: BsonValue): BsonValue = v
-
-  // -------- primitives --------
 
   given BsonEncoder[String] with
     def encode(s: String): BsonValue = new BsonString(s)
@@ -92,8 +88,6 @@ object BsonBaseCodecs:
       case o: BsonObjectId => o.getValue
       case other           => throw new BsonInvalidOperationException(s"Expected BsonObjectId, got $other")
 
-  // -------- Option --------
-
   given [A](using enc: BsonEncoder[A]): BsonEncoder[Option[A]] with
     def encode(opt: Option[A]): BsonValue =
       opt match
@@ -105,8 +99,6 @@ object BsonBaseCodecs:
       v match
         case _: BsonNull => None
         case other       => Some(dec.decode(other))
-
-  // -------- collections --------
 
   given [A](using enc: BsonEncoder[A]): BsonEncoder[List[A]] with
     def encode(xs: List[A]): BsonValue =
@@ -137,8 +129,6 @@ object BsonBaseCodecs:
   given [A](using dec: BsonDecoder[A], ct: ClassTag[A]): BsonDecoder[Array[A]] with
     def decode(v: BsonValue): Array[A] =
       summon[BsonDecoder[List[A]]].decode(v).toArray
-
-  // -------- Map[String, A] --------
 
   given [A](using enc: BsonEncoder[A]): BsonEncoder[Map[String, A]] with
     def encode(m: Map[String, A]): BsonValue =

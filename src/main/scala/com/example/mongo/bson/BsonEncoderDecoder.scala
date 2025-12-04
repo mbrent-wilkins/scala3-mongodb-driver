@@ -7,17 +7,12 @@ import scala.reflect.ClassTag
 import org.bson.*
 import org.bson.BsonInvalidOperationException
 
-// ============================================================================
-//  BsonEncoder / BsonDecoder / BsonCodecTC
-// ============================================================================
-
 trait BsonEncoder[A]:
   def encode(value: A): BsonValue
 
 trait BsonDecoder[A]:
   def decode(value: BsonValue): A
 
-/** Combined encoder/decoder typeclass, used as `derives BsonCodecTC`. */
 trait BsonCodecTC[A] extends BsonEncoder[A], BsonDecoder[A]
 
 object BsonEncoder:
@@ -26,17 +21,6 @@ object BsonEncoder:
 object BsonDecoder:
   inline def apply[A](using dec: BsonDecoder[A]) = dec
 
-// ============================================================================
-//  SumEncoding (for sealed trait / ADT encoding)
-// ============================================================================
-
-/**
- * Configuration for how sealed trait / sum types are encoded.
- *
- * Example encoded value: { "_type": "Circle", "radius": 10.0 }
- *
- * or: { "_type": "Ok", "_value": true }
- */
 final case class SumEncoding(
   discriminatorField: String = "_type",
   valueField: String = "_value"
@@ -45,22 +29,11 @@ final case class SumEncoding(
 object SumEncoding:
   given default: SumEncoding = SumEncoding()
 
-// ============================================================================
-//  BsonCodecTC.derived — ENTRYPOINT FOR `derives BsonCodecTC`
-// ============================================================================
-
 object BsonCodecTC:
 
-  /**
-   * This is what `derives BsonCodecTC` expands to for non-enums.
-   *
-   * We let case classes and sealed traits go through generic derivation. Enums are handled explicitly with `enumByName`
-   * in the enum's companion.
-   */
   inline given derived[A](using m: Mirror.Of[A]): BsonCodecTC[A] =
     auto.derivedNonEnum[A](m)
 
-  /** Helper for Scala/Java enums: encode as string name, decode via `valueOf`. */
   def enumByName[A](using ct: ClassTag[A]): BsonCodecTC[A] =
     new BsonCodecTC[A]:
 
@@ -79,15 +52,7 @@ object BsonCodecTC:
         val method = clazz.getMethod("valueOf", classOf[String])
         method.invoke(null, name).asInstanceOf[A]
 
-// ============================================================================
-//  auto — product & sum derivation
-// ============================================================================
-
 object auto:
-
-  // ---------------------------
-  // Compile-time helpers
-  // ---------------------------
 
   inline def labelsOf[T <: Tuple]: List[String] =
     inline erasedValue[T] match
@@ -105,10 +70,6 @@ object auto:
       case _: EmptyTuple => Nil
       case _: (h *: t)   =>
         summonInline[BsonDecoder[h]].asInstanceOf[BsonDecoder[Any]] :: decodersOf[t]
-
-  // ---------------------------
-  // Product Codec (case classes)
-// ---------------------------
 
   final class ProductCodecImpl[A](
     m: Mirror.ProductOf[A],
@@ -140,10 +101,6 @@ object auto:
         def productArity: Int           = values.length
         def productElement(i: Int): Any = values(i)
         def canEqual(x: Any): Boolean   = true)
-
-  // ---------------------------
-  // Sum Codec (sealed traits)
-// ---------------------------
 
   final class SumCodecImpl[A](
     m: Mirror.SumOf[A],
@@ -186,10 +143,6 @@ object auto:
         else dec.decode(doc)
 
       value.asInstanceOf[A]
-
-  // ---------------------------
-  // Dispatch non-enums (products & sealed traits)
-// ---------------------------
 
   inline def derivedNonEnum[A](m: Mirror.Of[A]): BsonCodecTC[A] =
     inline m match

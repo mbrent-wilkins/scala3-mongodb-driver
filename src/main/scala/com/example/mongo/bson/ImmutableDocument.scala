@@ -5,7 +5,6 @@ import scala.jdk.CollectionConverters.*
 import org.bson.{BsonDocument, BsonValue}
 import org.bson.BsonInvalidOperationException
 
-/** Immutable wrapper around BsonDocument, behaving like a Scala collection. */
 final class Document private (private val underlying: BsonDocument):
 
   def toBson: BsonDocument = underlying
