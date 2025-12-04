@@ -1,10 +1,8 @@
-import com.example.mongo.bson.*
-import com.example.mongo.bson.baseCodecs.given
-import com.example.mongo.bson.syntax.*
-import com.mongodb.MongoClientSettings
-import com.mongodb.client.{MongoClient, MongoClients}
-
 import scala.concurrent.Await
+
+import com.example.mongo.bson.*
+import com.example.mongo.bson.BsonBaseCodecs.given
+import com.example.mongo.bson.BsonSyntax.*
 
 @main def hello(): Unit =
   final case class User(name: String, age: Int) derives BsonCodecTC
@@ -20,13 +18,12 @@ import scala.concurrent.Await
   sealed trait Shape derives BsonCodecTC
 
   object Shape:
-    final case class Circle(radius: Double) extends Shape derives BsonCodecTC
-    final case class Rectangle(w: Double, h: Double) extends Shape
-        derives BsonCodecTC
+    final case class Circle(radius: Double)          extends Shape derives BsonCodecTC
+    final case class Rectangle(w: Double, h: Double) extends Shape derives BsonCodecTC
 
-  val u2 = User2("Alice", 42, Address("Main St", "12345"))
+  val u2   = User2("Alice", 42, Address("Main St", "12345"))
   val doc2 =
-    Document("x" := u, "y" := User2("Alice", 42, Address("Main St", "12345")))
+    Document("x" := u2, "y" := User2("Alice", 42, Address("Main St", "12345")))
   for (k, v) <- doc2 do println(s"$k = $v")
 
   val mdoc = MutableDocument(
@@ -40,13 +37,13 @@ import scala.concurrent.Await
   println(s"mdoc: $mdoc, mdocSaved: $mdocSaved")
 
   final case class User3(
-      name: String,
-      age: Int,
-      address: Address,
-      status: Status
+    name: String,
+    age: Int,
+    address: Address,
+    status: Status
   ) derives BsonCodecTC
 
-  val u3 = User3("Ted", 32, Address("Some Street", "80526"), Status.Active)
+  val u3   = User3("Ted", 32, Address("Some Street", "80526"), Status.Active)
   val doc3 = Document("account" := 182834, "user" := u3)
 
   println(s"doc3: $doc3")
@@ -63,7 +60,7 @@ import scala.concurrent.Await
 //   val client = MongoClients.create(settings)
 //   val db = client.getDatabase("test")
 //   println(s"db: $db"
-
+/*
   final case class Person(name: String, age: Int, status: Status)
       derives BsonCodecTC
 
@@ -100,3 +97,5 @@ import scala.concurrent.Await
 
   val result = await(coll.find(equal("name", "Alice")).first())
   println(s"result: $result")
+  
+ */

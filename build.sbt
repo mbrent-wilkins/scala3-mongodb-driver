@@ -1,13 +1,13 @@
-val scala3Version = "3.7.4"
-val mongodbVersion = "5.6.0"
+val scala3Version    = "3.7.4"
+val mongodbVersion   = "5.6.0"
 val scalaTestVersion = "3.2.19"
 
 Global / onChangedBuildSource := ReloadOnSourceChanges
-autoCompilerPlugins := true
+autoCompilerPlugins           := true
 
 ThisBuild / Test / parallelExecution := false
-ThisBuild / fork := true
-ThisBuild / Test / fork := true
+ThisBuild / fork                     := true
+ThisBuild / Test / fork              := true
 
 ThisBuild / scalaVersion := scala3Version
 ThisBuild / scalacOptions ++= Seq(
@@ -36,8 +36,7 @@ lazy val root = project
   .settings(
     name := "chatgpt",
     libraryDependencies ++= Seq(
-      "org.mongodb" % "bson" % mongodbVersion,
-      "org.mongodb.scala" %% "mongo-scala-driver" % "5.6.1",
+      "org.mongodb"    % "bson"      % mongodbVersion,
       "org.scalatest" %% "scalatest" % scalaTestVersion % "test"
     )
   )
